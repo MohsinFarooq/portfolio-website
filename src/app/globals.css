@@ -2,18 +2,31 @@
 @tailwind components;
 @tailwind utilities;
 
-@import url("https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700;900&display=swap");
-:root {
-  --background: #171717;
-  --foreground: #d1d5db;
+@layer base {
+  body {
+    @apply bg-ink font-sans text-[18px] leading-[1.6] text-text antialiased;
+  }
+  html[data-menu="open"] {
+    overflow: hidden;
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+  ::selection {
+    @apply bg-main text-ink;
+  }
+  :focus-visible {
+    @apply outline outline-[3px] outline-offset-[3px] outline-warm;
+  }
 }
 
-body {
-  color: var(--foreground);
-  background: var(--background);
-  font-family: "Poppins", sans-serif;
-}
-a,
-button {
-  border: none;
+@layer components {
+  /* The same side padding everywhere, clear of a phone's notch. */
+  .gutter {
+    --side: clamp(20px, 6vw, 88px);
+    padding-left: max(var(--side), env(safe-area-inset-left));
+    padding-right: max(var(--side), env(safe-area-inset-right));
+  }
 }

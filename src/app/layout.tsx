@@ -1,49 +1,33 @@
-import type { Metadata } from "next";
-import { Poppins } from "next/font/google";
-import Sidebar from "@/components/Sidebar";
+import type { Metadata, Viewport } from "next";
+import { Instrument_Sans } from "next/font/google";
 import Footer from "@/components/footer";
-import Navbar from "@/components/navbar";
+import Header from "@/components/header";
 import "./globals.css";
 
-// Import the Poppins font with different weights
-const poppins = Poppins({
-  weight: ["400", "600", "700"],
-  variable: "--font-poppins",
-  subsets: ["latin"],
-});
+const sans = Instrument_Sans({ subsets: ["latin"], variable: "--font-sans" });
 
-export const metadata: Metadata = {
-  title: "Mohsin's Portfolio",
-  description:
-    "Mohsin Farooq’s portfolio – a software developer with 4+ years of experience in Angular and Nx Monorepos, showcasing efficient, scalable web applications.",
+export const metadata: Metadata = { title: "Mohsin Farooq, Software Developer" };
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  themeColor: "#0A1113",
+  colorScheme: "dark",
 };
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html>
-      <body>
-        <main
-          className={`${poppins.variable} font-poppins w-full bg-dark-100 p-4 lg:p-6 h-100`}
-        >
-          <div className="relative flex lg:flex-row flex-col 2xl:gap-11 lg:gap-6 gap-5">
-            <div className="lg:hidden block sticky top-0 z-50">
-              <Navbar />
-            </div>
-            <div className="lg:w-[16.5rem] 2xl:w-[18rem] relative lg:block hidden">
-              <div className="lg:w-[16.5rem] fixed 2xl:w-[18rem] h-full py-6 top-0 rounded-3xl">
-                <Sidebar />
-              </div>
-            </div>
-            <div className="lg:flex-1 w-full overflow-y-auto bg-dark-100 rounded-3xl">
-              {children}
-              <Footer />
-            </div>
-          </div>
+    <html lang="en" className={sans.variable}>
+      <body className="overflow-x-clip">
+        <a href="#content" className="sr-only z-[60] rounded-xl bg-main px-5 py-3 font-semibold text-ink focus:not-sr-only focus:fixed focus:left-4 focus:top-4">
+          Skip to content
+        </a>
+        <Header />
+        <main id="content" tabIndex={-1} className="outline-none">
+          {children}
         </main>
+        <Footer year={new Date().getFullYear()} />
       </body>
     </html>
   );

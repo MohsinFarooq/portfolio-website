@@ -2,6 +2,9 @@ import type { ReactNode } from "react";
 import Journey from "@/components/journey";
 import PageTitle from "@/components/page-title";
 import { certifications, education, journey, roles } from "@/content/experience";
+import { pageMetadata } from "@/lib/seo";
+
+export const metadata = pageMetadata("/experience");
 
 function Row({ title, org, dates, children }: { title: string; org: string; dates?: string; children: ReactNode }) {
   return (

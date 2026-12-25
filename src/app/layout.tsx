@@ -2,11 +2,21 @@ import type { Metadata, Viewport } from "next";
 import { Instrument_Sans } from "next/font/google";
 import Footer from "@/components/footer";
 import Header from "@/components/header";
+import { profile } from "@/content/profile";
+import { SITE_URL } from "@/lib/seo";
 import "./globals.css";
 
 const sans = Instrument_Sans({ subsets: ["latin"], variable: "--font-sans" });
 
-export const metadata: Metadata = { title: "Mohsin Farooq, Software Developer" };
+export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
+  title: `${profile.name}, ${profile.jobTitle}`,
+  appleWebApp: { capable: true, title: "Mohsin", statusBarStyle: "black" },
+  // Stops phones turning dates into phone links.
+  formatDetection: { telephone: false },
+  // Keep test versions out of search results.
+  ...(process.env.VERCEL_ENV === "preview" && { robots: { index: false } }),
+};
 
 export const viewport: Viewport = {
   width: "device-width",

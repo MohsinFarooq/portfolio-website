@@ -3,6 +3,9 @@ import ButtonLink from "@/components/button-link";
 import PageTitle from "@/components/page-title";
 import { Picture } from "@/components/scenes";
 import { projects } from "@/content/projects";
+import { pageMetadata } from "@/lib/seo";
+
+export const metadata = pageMetadata("/project");
 
 export default function Projects() {
   return (

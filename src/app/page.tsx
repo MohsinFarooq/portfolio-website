@@ -4,10 +4,14 @@ import ButtonLink from "@/components/button-link";
 import { Avatar, Mountains, Picture } from "@/components/scenes";
 import { howIWork, interests, profile } from "@/content/profile";
 import { testimonials } from "@/content/testimonials";
+import { pageMetadata, personJsonLd } from "@/lib/seo";
+
+export const metadata = pageMetadata("/");
 
 export default function Home() {
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: personJsonLd() }} />
       <Badge />
       <section className="relative -mt-[92px] pt-[92px] nav:min-h-[690px]">
         <div className="absolute inset-x-0 -bottom-10 h-[440px] opacity-[.22] nav:opacity-50">

@@ -4,6 +4,9 @@ import PageTitle from "@/components/page-title";
 import { Picture } from "@/components/scenes";
 import { profile, socials } from "@/content/profile";
 import type { Link } from "@/content/types";
+import { pageMetadata } from "@/lib/seo";
+
+export const metadata = pageMetadata("/contact");
 
 const ways: Link[] = [{ label: profile.email, href: `mailto:${profile.email}`, icon: "email" }, ...socials];
 

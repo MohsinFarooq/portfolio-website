@@ -199,9 +199,9 @@ export function mountBadge(canvas: HTMLCanvasElement, options: BadgeOptions): Sc
     listen(handle, "pointerup", release);
     listen(handle, "pointercancel", release);
     listen(handle, "lostpointercapture", release);
-    // Covers taps, Enter and Space. A drag ends in a click too, so skip that one.
-    listen(handle, "click", () => {
-      if (!dragged) flip();
+    // Covers taps, Enter and Space (which have no detail). A drag ends in a click too, so skip that one.
+    listen(handle, "click", (e) => {
+      if (!dragged || e.detail === 0) flip();
       dragged = false;
     });
 

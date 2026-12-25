@@ -1,6 +1,6 @@
 # Portfolio redesign
 
-**Status:** design approved: Glacier palette, soft 3D pictures. Nothing is built yet.
+**Status:** design approved: Glacier palette, soft 3D pictures. Built on the `redesign/3d-portfolio` branch, not live yet. To change content, see [updating the site](docs/updating-the-site.md).
 **Build plan:** [docs/plans/2026-12-25-portfolio-revamp.md](docs/plans/2026-12-25-portfolio-revamp.md)
 **Mockups:** [Portfolio redesign snapshot](https://claude.ai/artifact/8GR5jNhuWcu4WrshddKgac) (private to Mohsin)
 **Last updated:** 25 December 2026

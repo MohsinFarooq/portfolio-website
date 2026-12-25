@@ -25,6 +25,18 @@ test("links and 3D work offline, and the form explains itself", async ({ page })
   await expect(page.locator("[data-scene=mail]")).toHaveAttribute("data-live", "true", { timeout: 15_000 });
 });
 
+test("a half-written message survives losing and regaining the connection", async ({ page }) => {
+  await page.goto("/contact");
+  await page.waitForFunction(() => navigator.serviceWorker.controller);
+  await page.getByRole("textbox", { name: "Message" }).fill("Hello Mohsin");
+  await page.context().setOffline(true);
+  await expect(page.getByRole("button", { name: "Send message" })).toBeDisabled();
+  await page.context().setOffline(false);
+  await expect(page.getByRole("button", { name: "Send message" })).toBeEnabled();
+  await page.waitForTimeout(1000);
+  await expect(page.getByRole("textbox", { name: "Message" })).toHaveValue("Hello Mohsin");
+});
+
 test("the app can be installed", async ({ page, request }) => {
   await page.goto("/");
   const href = (await page.locator("link[rel=manifest]").getAttribute("href"))!;

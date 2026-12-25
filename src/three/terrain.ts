@@ -36,29 +36,34 @@ function contours() {
   const grid = Array.from({ length: NZ + 1 }, (_, j) => Array.from({ length: NX + 1 }, (_, i) => height(-X + (2 * X * i) / NX, -Z + (2 * Z * j) / NZ)));
   const low = new T.Color(palette.low);
   const high = new T.Color(palette.main);
-  const colour = new T.Color();
+  const levels = Array.from({ length: 26 }, (_, i) => {
+    const y = 0.1 + i * 0.145;
+    return { y, colour: y > 3.05 ? new T.Color(palette.warm) : low.clone().lerp(high, Math.min(1, i / 15)) };
+  });
   const points: number[] = [];
   const colours: number[] = [];
-  for (let level = 0; level < 26; level++) {
-    const y = 0.1 + level * 0.145;
-    if (y > 3.05) colour.set(palette.warm);
-    else colour.copy(low).lerp(high, Math.min(1, level / 15));
-    for (let j = 0; j < NZ; j++)
-      for (let i = 0; i < NX; i++) {
-        const corner = [grid[j][i], grid[j][i + 1], grid[j + 1][i + 1], grid[j + 1][i]];
-        const place = [[i, j], [i + 1, j], [i + 1, j + 1], [i, j + 1]];
-        for (let e = 0; e < 4; e++) {
-          const a = corner[e];
-          const b = corner[(e + 1) % 4];
-          if (a < y === b < y) continue;
-          const s = (y - a) / (b - a);
-          const [ax, az] = place[e];
-          const [bx, bz] = place[(e + 1) % 4];
-          points.push(-X + (2 * X * (ax + (bx - ax) * s)) / NX, y, -Z + (2 * Z * (az + (bz - az) * s)) / NZ);
-          colours.push(colour.r, colour.g, colour.b);
-        }
+  /** Where the line at height y crosses the side of a square between two corners. */
+  const cross = (y: number, i1: number, j1: number, i2: number, j2: number) => {
+    const a = grid[j1][i1];
+    const b = grid[j2][i2];
+    if (a < y === b < y) return;
+    const s = (y - a) / (b - a);
+    points.push(-X + (2 * X * (i1 + (i2 - i1) * s)) / NX, y, -Z + (2 * Z * (j1 + (j2 - j1) * s)) / NZ);
+  };
+  for (let j = 0; j < NZ; j++)
+    for (let i = 0; i < NX; i++) {
+      const lowest = Math.min(grid[j][i], grid[j][i + 1], grid[j + 1][i + 1], grid[j + 1][i]);
+      const highest = Math.max(grid[j][i], grid[j][i + 1], grid[j + 1][i + 1], grid[j + 1][i]);
+      // Most squares are crossed by one line or none, so only look at those.
+      for (let l = Math.max(0, Math.floor((lowest - 0.1) / 0.145)); l < levels.length && levels[l].y <= highest; l++) {
+        const { y, colour } = levels[l];
+        cross(y, i, j, i + 1, j);
+        cross(y, i + 1, j, i + 1, j + 1);
+        cross(y, i + 1, j + 1, i, j + 1);
+        cross(y, i, j + 1, i, j);
+        while (colours.length < points.length) colours.push(colour.r, colour.g, colour.b);
       }
-  }
+    }
   const g = new T.BufferGeometry();
   g.setAttribute("position", new T.Float32BufferAttribute(points, 3));
   g.setAttribute("color", new T.Float32BufferAttribute(colours, 3));

@@ -1,88 +1,30 @@
-# Portfolio Documentation - Local Dev Setup | EmailJS | Common Issues 
+# Mohsin Farooq's portfolio
 
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+The code behind [mohsinfarooq.vercel.app](https://mohsinfarooq.vercel.app): five pages built with Next.js, TypeScript and Tailwind CSS, with small interactive 3D scenes in Three.js. It can be installed as an app and works offline.
 
----
+## Run it
 
-## Getting Started
-
-### **Install Dependencies**
-Run the following command to install all necessary dependencies:
 ```bash
 npm install
-```
-
-### **Run the Local Development Server**
-Start the local development server with:
-```bash
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) in your browser to see the application in action.
+Then open [localhost:3000](http://localhost:3000).
 
----
+| Command | What it does |
+|---|---|
+| `npm run build` | Builds the site |
+| `npm run start` | Serves the built site |
+| `npm run lint` | Checks the code style |
+| `npm test` | Runs the unit tests |
+| `npm run e2e` | Builds the site and tests it in a desktop browser and three phone sizes |
+| `npm run stills` | Retakes the still pictures shown before the 3D loads (build first) |
 
-## Features
+## Where things are
 
-- **Next.js Framework**: Provides server-side rendering and static site generation for optimal performance.
-- **EmailJs Integration**: Allows sending emails directly from the application without a backend.
+- `src/content`: all the wording, projects, stack and experience
+- `src/app` and `src/components`: the pages
+- `src/three`: the 3D scenes
+- `public/images`: the photo, app icons and stills
 
----
-
-## EmailJs Setup
-
-This project uses [EmailJs](https://www.emailjs.com/) as a service to send emails directly from the frontend. Follow these steps to set up EmailJs:
-
-### **1. Create an EmailJs Account**
-- Go to [EmailJs](https://www.emailjs.com/) and create an account.
-
-### **2. Set Up Email Service**
-- Once logged in, add an email service (e.g., Gmail, Outlook) in the EmailJs dashboard.
-
-### **3. Create an Email Template**
-- Configure a template in the EmailJs dashboard. You can customize it with placeholders for dynamic data (e.g., `{{name}}`, `{{message}}`).
-
-### **4. Obtain API Keys**
-- Navigate to the **Integration** section in the dashboard to get your `SERVICE_ID`, `TEMPLATE_ID`, and `PUBLIC_KEY`.
-
-### **5. Update Environment Variables**
-Add your EmailJs credentials to the `.env` file:
-```env
-NEXT_PUBLIC_EMAILJS_SERVICE_ID=your_service_id
-NEXT_PUBLIC_EMAILJS_TEMPLATE_ID=your_template_id
-NEXT_PUBLIC_EMAILJS_PUBLIC_KEY=your_public_key
-```
-
-
-### **Available Commands**
-
-| Command           | Description                                      |
-|-------------------|--------------------------------------------------|
-| `npm run dev`     | Starts the development server.                  |
-| `npm run build`   | Builds the project for production.              |
-| `npm run start`   | Starts the production server.                   |
-| `npm run lint`    | Lints the code to identify and fix issues.      |
-
----
-
-### **Common Issues**
-
-#### **EmailJs Errors**
-- Ensure your `SERVICE_ID`, `TEMPLATE_ID`, and `PUBLIC_KEY` are correct.
-- Check if the email service you configured (e.g., Gmail) is properly set up in the EmailJs dashboard.
-
-#### **Environment Variables Not Working**
-- Verify that `.env` exists in the root of your project.
-- Ensure you restart the development server after updating `.env`.
-
-#### **Build Fails**
-- Check for missing dependencies using:
-  ```bash
-  npm install
-  ```
-- Run the linting tool to identify issues:
-  ```bash
-  npm run lint
-  ```
----
-
+[Updating the site](docs/updating-the-site.md) explains how to change the photo, projects, CV and more, and how to set up the contact form. [DESIGN.md](DESIGN.md) records the design.

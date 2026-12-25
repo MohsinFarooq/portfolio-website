@@ -21,14 +21,23 @@ type Hints = Navigator & { deviceMemory?: number; connection?: { saveData?: bool
 
 const RETRIES = 3;
 
-const whenIdle = (run: () => void) => {
-  // Safari has no requestIdleCallback.
-  if ("requestIdleCallback" in window) {
-    const id = requestIdleCallback(run, { timeout: 1500 });
-    return () => cancelIdleCallback(id);
-  }
-  const id = setTimeout(run, 1);
-  return () => clearTimeout(id);
+const idle = () =>
+  new Promise<void>((done) => {
+    // Safari has no requestIdleCallback.
+    if ("requestIdleCallback" in window) requestIdleCallback(() => done(), { timeout: 1500 });
+    else setTimeout(done, 1);
+  });
+
+const pageLoaded = () =>
+  new Promise<void>((done) => {
+    if (document.readyState === "complete") done();
+    else addEventListener("load", () => done(), { once: true });
+  });
+
+/** Scenes start one at a time, so the page stays quick to scroll and tap. */
+let queue = Promise.resolve();
+const takeTurn = (start: () => Promise<void>) => {
+  queue = queue.then(pageLoaded).then(idle).then(start).catch(() => {});
 };
 
 /** Shows a still image straight away, and swaps in the 3D scene once it can draw. */
@@ -50,16 +59,15 @@ export default function SceneCanvas({ name, label, load, smallStill, eager, stil
 
     let gone = false;
     let handle: SceneHandle | null = null;
-    let cancelIdle = () => {};
     let retry: ReturnType<typeof setTimeout> | undefined;
 
-    const start = () => {
-      cancelIdle = whenIdle(async () => {
+    const start = () =>
+      takeTurn(async () => {
+        if (gone) return;
         const made = await latest.current(el).catch(() => null);
         if (gone) made?.dispose();
         else handle = made;
       });
-    };
     const ready = () => setLive(true);
     // Phones may take the 3D away while another app is open, so try again.
     const lost = () => {
@@ -87,7 +95,6 @@ export default function SceneCanvas({ name, label, load, smallStill, eager, stil
     return () => {
       gone = true;
       near?.disconnect();
-      cancelIdle();
       clearTimeout(retry);
       el.removeEventListener("scene:ready", ready);
       el.removeEventListener("scene:lost", lost);
@@ -101,7 +108,7 @@ export default function SceneCanvas({ name, label, load, smallStill, eager, stil
       <picture className={`absolute inset-0 block overflow-hidden transition-opacity duration-200 ${live ? "opacity-0 delay-200" : ""}`}>
         {smallStill && <source media="(max-width: 1060px)" srcSet={`${still}-small.webp`} />}
         {/* eslint-disable-next-line @next/next/no-img-element -- already sized and compressed, and must work offline */}
-        <img src={`${still}.webp`} alt="" loading={eager ? "eager" : "lazy"} decoding="async" className={`absolute max-w-none ${stillClass}`} />
+        <img src={`${still}.webp`} alt="" loading={eager ? "eager" : "lazy"} fetchPriority={eager ? "high" : "auto"} decoding="async" className={`absolute max-w-none ${stillClass}`} />
       </picture>
       <canvas ref={canvas} aria-hidden className={`absolute inset-0 block h-full w-full transition-opacity duration-200 ${live ? "" : "opacity-0"}`} />
     </div>

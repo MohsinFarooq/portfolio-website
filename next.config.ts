@@ -8,6 +8,8 @@ const withSerwist = withSerwistInit({
   swSrc: "src/app/sw.ts",
   swDest: "public/sw.js",
   disable: process.env.NODE_ENV === "development",
+  // Reloading when the connection returns would wipe a half-written message.
+  reloadOnOnline: false,
   // Every page is saved on the first visit, so all of them open offline.
   additionalPrecacheEntries: ["/", "/project", "/stack", "/experience", "/contact", "/~offline"].map((url) => ({ url, revision })),
 });

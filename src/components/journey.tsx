@@ -18,12 +18,12 @@ export default function Journey({ stops }: { stops: typeof journey }) {
 
   return (
     <>
-      <div className="relative h-[clamp(300px,34vw,480px)] nav:-mt-[70px]">
+      <div className="relative overflow-x-clip h-[clamp(300px,34vw,480px)] nav:-mt-[70px]">
         <SceneCanvas name="trail" label="A trail climbing a mountain, with a stop for each step of the journey" load={load} smallStill eager stillClass="left-1/2 top-0 h-full w-auto -translate-x-1/2" />
         <div
           ref={label}
           role="status"
-          className="pointer-events-none absolute left-1/2 top-1/2 w-max max-w-[168px] -translate-x-1/2 translate-y-[calc(-100%-22px)] rounded-xl border border-line bg-raised px-3.5 py-2 text-center text-[15px] leading-[1.3]"
+          className="pointer-events-none absolute left-[min(75%,calc(100%-84px))] top-[23%] w-max max-w-[168px] -translate-x-1/2 translate-y-[calc(-100%-22px)] rounded-xl border border-line bg-raised px-3.5 py-2 text-center text-[15px] sm:left-[60%] sm:top-[12%] leading-[1.3]"
         >
           <strong className="block font-semibold text-warm">{stops[at].when}</strong>
           {stops[at].what}

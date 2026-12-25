@@ -3,6 +3,7 @@ import type { Config } from "tailwindcss";
 const config: Config = {
   content: ["./src/**/*.{ts,tsx}"],
   theme: {
+    screens: { sm: "601px", nav: "1061px" },
     extend: {
       colors: {
         ink: "#0A1113",
@@ -21,7 +22,7 @@ const config: Config = {
         section: ["clamp(28px, 2.8vw, 40px)", { lineHeight: "1.12", letterSpacing: "-0.025em", fontWeight: "600" }],
         small: ["22px", { lineHeight: "1.25", letterSpacing: "-0.015em", fontWeight: "600" }],
       },
-      screens: { nav: "1061px" },
+      
     },
   },
   plugins: [],

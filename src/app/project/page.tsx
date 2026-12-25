@@ -1,7 +1,7 @@
 import { SiGithub } from "react-icons/si";
 import ButtonLink from "@/components/button-link";
 import PageTitle from "@/components/page-title";
-import SceneCanvas from "@/components/scene-canvas";
+import { Picture } from "@/components/scenes";
 import { projects } from "@/content/projects";
 
 export default function Projects() {
@@ -12,7 +12,7 @@ export default function Projects() {
         <section key={name} className="gutter">
           <div className="flex flex-wrap items-center gap-x-[72px] gap-y-4 border-t border-line pb-11 pt-9">
             <div className="h-[clamp(320px,29vw,420px)] min-w-0 flex-[1_1_300px]">
-              <SceneCanvas name={picture} label={alt} />
+              <Picture name={picture} label={alt} />
             </div>
             <div className="min-w-0 flex-[1_1_300px]">
               <h2 className="text-section">{name}</h2>

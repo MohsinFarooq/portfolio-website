@@ -1,4 +1,109 @@
-/** The space a 3D scene fills. */
-export default function SceneCanvas({ name, label, className = "" }: { name: string; label: string; className?: string }) {
-  return <div data-scene={name} role="img" aria-label={label} className={`relative h-full w-full ${className}`} />;
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import type { SceneHandle } from "@/three/engine";
+
+export type LoadScene = (canvas: HTMLCanvasElement) => Promise<SceneHandle | null>;
+
+interface Props {
+  /** Also the name of its still: public/images/stills/<name>.webp. Run `npm run stills` after changing a scene. */
+  name: string;
+  label: string;
+  load: LoadScene;
+  /** Has a second still, <name>-small.webp, for screens with the menu icon. */
+  smallStill?: boolean;
+  /** Visible as soon as the page opens. */
+  eager?: boolean;
+  stillClass?: string;
+}
+
+type Hints = Navigator & { deviceMemory?: number; connection?: { saveData?: boolean } };
+
+const RETRIES = 3;
+
+const whenIdle = (run: () => void) => {
+  // Safari has no requestIdleCallback.
+  if ("requestIdleCallback" in window) {
+    const id = requestIdleCallback(run, { timeout: 1500 });
+    return () => cancelIdleCallback(id);
+  }
+  const id = setTimeout(run, 1);
+  return () => clearTimeout(id);
+};
+
+/** Shows a still image straight away, and swaps in the 3D scene once it can draw. */
+export default function SceneCanvas({ name, label, load, smallStill, eager, stillClass = "inset-0 h-full w-full object-contain" }: Props) {
+  const box = useRef<HTMLDivElement>(null);
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const latest = useRef(load);
+  const [live, setLive] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+
+  useEffect(() => {
+    latest.current = load;
+  });
+
+  useEffect(() => {
+    const el = canvas.current!;
+    const { deviceMemory = 8, connection } = navigator as Hints;
+    if (deviceMemory <= 2 || connection?.saveData) return;
+
+    let gone = false;
+    let handle: SceneHandle | null = null;
+    let cancelIdle = () => {};
+    let retry: ReturnType<typeof setTimeout> | undefined;
+
+    const start = () => {
+      cancelIdle = whenIdle(async () => {
+        const made = await latest.current(el).catch(() => null);
+        if (gone) made?.dispose();
+        else handle = made;
+      });
+    };
+    const ready = () => setLive(true);
+    // Phones may take the 3D away while another app is open, so try again.
+    const lost = () => {
+      setLive(false);
+      handle?.dispose();
+      handle = null;
+      if (attempt < RETRIES) retry = setTimeout(() => setAttempt(attempt + 1), 1000);
+    };
+    el.addEventListener("scene:ready", ready);
+    el.addEventListener("scene:lost", lost);
+
+    let near: IntersectionObserver | undefined;
+    if ("IntersectionObserver" in window) {
+      near = new IntersectionObserver(
+        (entries) => {
+          if (!entries[entries.length - 1].isIntersecting) return;
+          near!.disconnect();
+          start();
+        },
+        { rootMargin: "300px" },
+      );
+      near.observe(box.current!);
+    } else start();
+
+    return () => {
+      gone = true;
+      near?.disconnect();
+      cancelIdle();
+      clearTimeout(retry);
+      el.removeEventListener("scene:ready", ready);
+      el.removeEventListener("scene:lost", lost);
+      handle?.dispose();
+    };
+  }, [attempt]);
+
+  const still = `/images/stills/${name}`;
+  return (
+    <div ref={box} data-scene={name} data-live={live} role="img" aria-label={label} className="relative h-full w-full">
+      <picture className={`absolute inset-0 block overflow-hidden transition-opacity duration-200 ${live ? "opacity-0 delay-200" : ""}`}>
+        {smallStill && <source media="(max-width: 1060px)" srcSet={`${still}-small.webp`} />}
+        {/* eslint-disable-next-line @next/next/no-img-element -- already sized and compressed, and must work offline */}
+        <img src={`${still}.webp`} alt="" loading={eager ? "eager" : "lazy"} decoding="async" className={`absolute max-w-none ${stillClass}`} />
+      </picture>
+      <canvas ref={canvas} aria-hidden className={`absolute inset-0 block h-full w-full transition-opacity duration-200 ${live ? "" : "opacity-0"}`} />
+    </div>
+  );
 }

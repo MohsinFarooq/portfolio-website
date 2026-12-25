@@ -1,7 +1,7 @@
 import ContactForm from "@/components/contact-form";
 import Icon from "@/components/icon";
 import PageTitle from "@/components/page-title";
-import SceneCanvas from "@/components/scene-canvas";
+import { Picture } from "@/components/scenes";
 import { profile, socials } from "@/content/profile";
 import type { Link } from "@/content/types";
 
@@ -15,7 +15,7 @@ export default function Contact() {
         <ContactForm />
         <div className="min-w-0 flex-[1_1_300px]">
           <div className="-mt-10 h-[380px]">
-            <SceneCanvas name="mail" label="An envelope with a new-message badge" />
+            <Picture name="mail" label="An envelope with a new-message badge" />
           </div>
           <ul>
             {ways.map(({ label, href, icon }) => (

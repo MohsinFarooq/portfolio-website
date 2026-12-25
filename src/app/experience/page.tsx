@@ -21,7 +21,7 @@ function Row({ title, org, dates, children }: { title: string; org: string; date
 export default function Experience() {
   return (
     <>
-      <PageTitle title="My journey so far" sentence="From a computer applications degree in Srinagar to building software for enterprise teams." />
+      <PageTitle narrow title="My journey so far" sentence="From a computer applications degree in Srinagar to building software for enterprise teams." />
       <Journey stops={journey} />
       <section className="gutter pt-[clamp(48px,5vw,76px)]">
         <h2 className="mb-[26px] text-section">Experience</h2>

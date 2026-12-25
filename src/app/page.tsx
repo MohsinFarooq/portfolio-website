@@ -1,15 +1,17 @@
 import { FaDownload } from "react-icons/fa6";
+import Badge from "@/components/badge";
 import ButtonLink from "@/components/button-link";
-import SceneCanvas from "@/components/scene-canvas";
+import { Avatar, Mountains, Picture } from "@/components/scenes";
 import { howIWork, interests, profile } from "@/content/profile";
 import { testimonials } from "@/content/testimonials";
 
 export default function Home() {
   return (
     <>
+      <Badge />
       <section className="relative -mt-[92px] pt-[92px] nav:min-h-[690px]">
         <div className="absolute inset-x-0 -bottom-10 h-[440px] opacity-[.22] nav:opacity-50">
-          <SceneCanvas name="mountains" label="Contour-line mountains" />
+          <Mountains />
         </div>
         <div className="gutter relative pb-12 pt-[316px] sm:pt-[360px] nav:max-w-[780px] nav:pb-0 nav:pt-[clamp(40px,6vw,88px)]">
           <h1 className="text-title">Hello! I’m Mohsin.</h1>
@@ -35,7 +37,7 @@ export default function Home() {
           {interests.map(({ title, text, picture, alt }) => (
             <div key={title} className="flex min-h-[134px] items-center gap-[22px] border-t border-line py-1">
               <div className="h-[126px] w-[142px] flex-none">
-                <SceneCanvas name={picture} label={alt} />
+                <Picture name={picture} label={alt} />
               </div>
               <div>
                 <h3 className="text-small">{title}</h3>
@@ -49,11 +51,11 @@ export default function Home() {
       <section className="gutter pb-[clamp(56px,6vw,88px)] pt-[clamp(40px,4vw,64px)]">
         <h2 className="text-section">Kind words from people I’ve worked with</h2>
         <div className="mt-[clamp(28px,3vw,44px)] flex flex-wrap gap-x-[clamp(48px,6vw,96px)] gap-y-14">
-          {testimonials.map(({ name, role, quote }) => (
+          {testimonials.map(({ name, role, quote, avatar }) => (
             <figure key={name} className="flex-[1_1_320px]">
               <figcaption className="flex items-center gap-5 leading-[1.4]">
                 <span className="h-[108px] w-[108px] flex-none overflow-hidden rounded-[26px] bg-raised">
-                  <SceneCanvas name={`avatar-${name.split(" ")[0].toLowerCase()}`} label={`Illustrated avatar for ${name}`} />
+                  <Avatar person={name} look={avatar} />
                 </span>
                 <span>
                   <strong className="text-[22px] font-semibold tracking-[-0.015em]">{name}</strong>

@@ -4,6 +4,8 @@ export const profile: {
   name: string;
   jobTitle: string;
   intro: string;
+  /** The back of the lanyard badge. */
+  badgeBack: { line: string; small: string };
   /** Portrait, 3:4, with the face near the top. See docs/updating-the-site.md. */
   photo: string;
   cvUrl: string;
@@ -15,6 +17,7 @@ export const profile: {
   jobTitle: "Software Developer",
   intro:
     "I’m a software developer with 4+ years of experience creating seamless, responsive interfaces. I like taking an idea from a rough sketch to something polished, tested and easy to use, with care for every detail along the way.",
+  badgeBack: { line: "Srinagar, Kashmir", small: "34.08° N, 74.80° E" },
   photo: "/images/me.jpg",
   cvUrl: "https://drive.google.com/file/d/1UcS1mwbRrosguUhIJiLzM7YW_XEgXlrZ/view",
   email: "mohsinfarooq.ca@gmail.com",

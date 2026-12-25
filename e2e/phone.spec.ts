@@ -40,3 +40,52 @@ test("tapping the badge turns it over", async ({ page }) => {
   await page.waitForTimeout(500);
   expect(await shot()).not.toBe(front);
 });
+
+test("tapping a part of the stack brings its card into view", async ({ page }) => {
+  await page.goto("/stack");
+  await page.getByRole("button", { name: "Backend" }).tap();
+  await expect(page.getByRole("button", { name: "Backend" })).toHaveAttribute("aria-pressed", "true");
+  const middle = () =>
+    page.locator("[data-scene=deck]").evaluate((el) => {
+      const b = el.getBoundingClientRect();
+      return Math.abs((b.top + b.bottom) / 2 - innerHeight / 2) / innerHeight;
+    });
+  await expect.poll(middle).toBeLessThan(0.15);
+});
+
+test.describe("sending", () => {
+  test.use({ serviceWorkers: "block" });
+
+  test("a failed send shows its message on screen", async ({ page, baseURL }) => {
+    // Nothing leaves this computer.
+    await page.route((url) => url.origin !== baseURL, (route) => route.abort());
+    await page.goto("/contact");
+    await page.getByLabel("Name").fill("Asha");
+    await page.getByLabel("Email").fill("asha@example.com");
+    await page.locator("textarea").fill("Hello there");
+    await page.getByRole("button", { name: "Send message" }).tap();
+    const alert = page.getByRole("main").getByRole("alert");
+    await expect(alert).toBeVisible();
+    await expect(alert).toBeInViewport({ ratio: 1 });
+    // It flies in where the page already is, and stays there while scrolling.
+    await page.evaluate(() => scrollTo(0, 0));
+    await expect(alert).toBeInViewport({ ratio: 1 });
+    await page.getByRole("button", { name: "Close" }).tap();
+    await expect(alert).toBeHidden();
+  });
+});
+
+test("the form's errors fit the phone and start at the first field", async ({ page }) => {
+  await page.goto("/contact");
+  await page.getByRole("button", { name: "Send message" }).tap();
+  await expect(page.getByText("Please enter your name.")).toBeInViewport({ ratio: 1 });
+  await expect(page.getByLabel("Name")).toBeFocused();
+  await expect(page.getByText("Please write a message.")).toBeVisible();
+  // One line around the field, not a focus ring around an error border.
+  const line = await page.getByLabel("Name").evaluate((el) => {
+    const s = getComputedStyle(el);
+    return { same: s.outlineColor === s.borderTopColor, gap: parseFloat(s.outlineOffset) + parseFloat(s.borderTopWidth) };
+  });
+  expect(line).toEqual({ same: true, gap: 0 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+});

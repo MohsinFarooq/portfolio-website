@@ -25,8 +25,10 @@ export function rounded(w: number, h: number, r: number) {
 }
 
 /** A flat rounded card face that shows a whole picture. */
-export function face(w: number, h: number, r: number) {
-  const g = new T.ShapeGeometry(rounded(w, h, r), 12);
+export function face(w: number, h: number, r: number, hole?: T.Path) {
+  const shape = rounded(w, h, r);
+  if (hole) shape.holes.push(hole);
+  const g = new T.ShapeGeometry(shape, 12);
   const p = g.attributes.position;
   const uv: number[] = [];
   for (let i = 0; i < p.count; i++) uv.push(p.getX(i) / w + 0.5, p.getY(i) / h + 0.5);

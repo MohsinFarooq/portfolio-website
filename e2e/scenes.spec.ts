@@ -143,3 +143,49 @@ test("the stack deck and the list stay in step", async ({ page }) => {
   await drag(200);
   await expect(pressed).toHaveText("Frontend");
 });
+
+/** The edges of what is drawn, in page pixels, for the still and for the live scene. */
+const edges = (page: Page, name: string) =>
+  box(page, name).evaluate((el: HTMLElement) => {
+    const canvas = el.querySelector("canvas")!;
+    const img = el.querySelector("img")!;
+    const c = canvas.getBoundingClientRect();
+    const i = img.getBoundingClientRect();
+    const [w, h] = [Math.round(c.width), Math.round(c.height)];
+    const measure = (what: CanvasImageSource, x: number, y: number, dw: number, dh: number) => {
+      const paper = document.createElement("canvas");
+      [paper.width, paper.height] = [w, h];
+      const pen = paper.getContext("2d")!;
+      pen.drawImage(what, x, y, dw, dh);
+      const { data } = pen.getImageData(0, 0, w, h);
+      let [left, top, right, bottom] = [w, h, 0, 0];
+      for (let py = 0; py < h; py++)
+        for (let px = 0; px < w; px++)
+          if (data[(py * w + px) * 4 + 3] > 90) [left, top, right, bottom] = [Math.min(left, px), Math.min(top, py), Math.max(right, px), Math.max(bottom, py)];
+      return { left, top, right, bottom };
+    };
+    let [x, y, dw, dh] = [i.left - c.left, i.top - c.top, i.width, i.height];
+    if (getComputedStyle(img).objectFit === "contain") {
+      const k = Math.min(dw / img.naturalWidth, dh / img.naturalHeight);
+      x += (dw - img.naturalWidth * k) / 2;
+      y += (dh - img.naturalHeight * k) / 2;
+      [dw, dh] = [img.naturalWidth * k, img.naturalHeight * k];
+    }
+    return { still: measure(img, x, y, dw, dh), live: measure(canvas, 0, 0, w, h) };
+  });
+
+for (const [width, height] of [[390, 844], [449, 900], [450, 900], [560, 900], [844, 390], [1024, 768], [1280, 800], [1440, 900]])
+  test(`nothing jumps when the 3D replaces its still at ${width}×${height}`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.setViewportSize({ width, height });
+    for (const [path, names] of Object.entries(scenes)) {
+      await page.goto(path);
+      for (const name of names) {
+        await live(page, name);
+        await page.waitForTimeout(300);
+        const { still, live: real } = await edges(page, name);
+        for (const side of ["left", "top", "right", "bottom"] as const)
+          expect.soft(Math.abs(still[side] - real[side]), `${name}, ${side} edge`).toBeLessThanOrEqual(12);
+      }
+    }
+  });

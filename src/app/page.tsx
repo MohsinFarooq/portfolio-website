@@ -17,10 +17,10 @@ export default function Home() {
         <div className="absolute inset-x-0 -bottom-10 h-[440px] opacity-[.22] nav:opacity-50">
           <Mountains />
         </div>
-        <div className="gutter relative pb-12 pt-[316px] sm:pt-[360px] nav:max-w-[780px] nav:pb-0 nav:pt-[clamp(40px,6vw,88px)]">
+        <div className="gutter relative pb-12 pt-[316px] sm:pt-[360px] sideways:max-w-[64%] sideways:pb-8 sideways:pr-0 sideways:pt-3 nav:pb-0 nav:pt-[clamp(40px,6vw,88px)]">
           <h1 className="text-title">Hello! I’m Mohsin.</h1>
-          <p className="mt-6 max-w-[48ch] text-[clamp(19px,1.55vw,22px)] leading-[1.55]">{profile.intro}</p>
-          <ButtonLink primary href={profile.cvUrl} icon={<FaDownload size={17} aria-hidden />} className="mt-8 min-h-[52px] !px-[26px]">
+          <p className="mt-6 max-w-[48ch] sideways:mt-4 text-[clamp(19px,1.55vw,22px)] leading-[1.55]">{profile.intro}</p>
+          <ButtonLink primary href={profile.cvUrl} icon={<FaDownload size={17} aria-hidden />} className="mt-8 min-h-[52px] sideways:mt-5 !px-[26px]">
             Download CV
           </ButtonLink>
         </div>

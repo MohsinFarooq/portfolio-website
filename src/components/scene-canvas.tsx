@@ -10,8 +10,8 @@ interface Props {
   name: string;
   label: string;
   load: LoadScene;
-  /** Has a second still, <name>-small.webp, for screens with the menu icon. */
-  smallStill?: boolean;
+  /** Has a second still, <name>-small.webp, for screens up to this many pixels wide. */
+  smallStill?: number;
   /** Visible as soon as the page opens. */
   eager?: boolean;
   stillClass?: string;
@@ -106,7 +106,7 @@ export default function SceneCanvas({ name, label, load, smallStill, eager, stil
   return (
     <div ref={box} data-scene={name} data-live={live} role="img" aria-label={label} className="relative h-full w-full">
       <picture className={`absolute inset-0 block overflow-hidden transition-opacity duration-200 ${live ? "opacity-0 delay-200" : ""}`}>
-        {smallStill && <source media="(max-width: 1060px)" srcSet={`${still}-small.webp`} />}
+        {smallStill && <source media={`(max-width: ${smallStill}px)`} srcSet={`${still}-small.webp`} />}
         {/* eslint-disable-next-line @next/next/no-img-element -- already sized and compressed, and must work offline */}
         <img src={`${still}.webp`} alt="" loading={eager ? "eager" : "lazy"} fetchPriority={eager ? "high" : "auto"} decoding="async" className={`absolute max-w-none ${stillClass}`} />
       </picture>

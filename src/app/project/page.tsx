@@ -10,11 +10,11 @@ export const metadata = pageMetadata("/project");
 export default function Projects() {
   return (
     <>
-      <PageTitle title="Things I’ve built" sentence="A full-stack platform for running sports seasons and two everyday browser tools." />
+      <PageTitle title="Things I’ve built" sentence="A selection of projects I’ve designed and built, with the code behind them." />
       {projects.map(({ name, description, tech, picture, alt, liveUrl, codeUrl }) => (
         <section key={name} className="gutter">
           <div className="flex flex-wrap items-center gap-x-[72px] gap-y-4 border-t border-line pb-11 pt-9">
-            <div className="h-[clamp(320px,29vw,420px)] min-w-0 flex-[1_1_300px]">
+            <div className="h-[clamp(220px,19vw,280px)] min-w-0 flex-[1_1_300px]">
               <Picture name={picture} label={alt} />
             </div>
             <div className="min-w-0 flex-[1_1_300px]">

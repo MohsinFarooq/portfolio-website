@@ -24,7 +24,7 @@ function Row({ title, org, dates, children }: { title: string; org: string; date
 export default function Experience() {
   return (
     <>
-      <PageTitle narrow title="My journey so far" sentence="From a computer applications degree in Srinagar to building software for enterprise teams." />
+      <PageTitle narrow title="My journey so far" sentence="The roles, studies and milestones that have shaped how I work." />
       <Journey stops={journey} />
       <section className="gutter pt-[clamp(48px,5vw,76px)]">
         <h2 className="mb-[26px] text-section">Experience</h2>
@@ -43,7 +43,7 @@ export default function Experience() {
           </Row>
         ))}
       </section>
-      <section className="gutter pb-8 pt-[clamp(32px,3vw,48px)]">
+      <section className="gutter mt-[clamp(40px,4vw,64px)] bg-raised pb-[clamp(32px,3vw,48px)] pt-[clamp(48px,5vw,76px)]">
         <h2 className="mb-[26px] text-section">Education</h2>
         <Row title={education.title} org={education.org} dates={education.dates}>
           <p className="max-w-[60ch]">{education.summary}</p>

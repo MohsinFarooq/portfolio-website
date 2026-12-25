@@ -55,6 +55,28 @@ test("the app can be installed", async ({ page, request }) => {
   }
 });
 
+test("the app icon is a light M on a dark tile", async ({ page, request }) => {
+  // Macs and iPhones can darken app icons, which hides a dark M.
+  await page.goto("/");
+  const { icons } = await (await request.get("/manifest.webmanifest")).json();
+  const apple = (await page.locator("link[rel=apple-touch-icon]").getAttribute("href"))!;
+  for (const src of [...icons.map((i: { src: string }) => i.src), apple]) {
+    const { tile, mark } = await page.evaluate(async (src) => {
+      const i = new Image();
+      i.src = src;
+      await i.decode();
+      const c = document.createElement("canvas");
+      c.width = c.height = 100;
+      const x = c.getContext("2d")!;
+      x.drawImage(i, 0, 0, 100, 100);
+      const light = (px: number, py: number) => x.getImageData(px, py, 1, 1).data.slice(0, 3).reduce((a, b) => a + b) / 3;
+      return { tile: light(50, 10), mark: Math.max(...Array.from({ length: 100 }, (_, px) => light(px, 50))) };
+    }, src);
+    expect(tile, `${src} tile`).toBeLessThan(60);
+    expect(mark, `${src} M`).toBeGreaterThan(180);
+  }
+});
+
 test("the offline download stays small", async ({ page, request }) => {
   await page.goto("/");
   await page.waitForFunction(() => navigator.serviceWorker.controller);

@@ -13,7 +13,7 @@ export default function manifest(): MetadataRoute.Manifest {
     display: "standalone",
     background_color: "#0A1113",
     theme_color: "#0A1113",
-    icons: [icon("192", 192, "any"), icon("512", 512, "any"), icon("maskable-192", 192, "maskable"), icon("maskable-512", 512, "maskable")],
+    icons: [icon("app-192", 192, "any"), icon("app-512", 512, "any"), icon("app-maskable-192", 192, "maskable"), icon("app-maskable-512", 512, "maskable")],
     shortcuts: [
       { name: "Projects", url: "/project" },
       { name: "Contact", url: "/contact" },

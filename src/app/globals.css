@@ -18,14 +18,14 @@
     @apply bg-main text-ink;
   }
   :focus-visible {
-    @apply outline outline-[3px] outline-offset-[3px] outline-warm;
+    @apply outline outline-2 outline-offset-2 outline-warm;
   }
 }
 
 @layer components {
-  /* The same side padding everywhere, clear of a phone's notch. */
+  /* The same side padding everywhere, clear of a phone's notch. Content is at most 1400px wide. */
   .gutter {
-    --side: clamp(20px, 6vw, 88px);
+    --side: max(clamp(20px, 6vw, 88px), (100% - 1400px) / 2);
     padding-left: max(var(--side), env(safe-area-inset-left));
     padding-right: max(var(--side), env(safe-area-inset-right));
   }

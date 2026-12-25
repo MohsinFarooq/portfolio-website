@@ -117,7 +117,7 @@ export function mountPicture(canvas: HTMLCanvasElement, { tilt, build }: Picture
 
     return {
       resize(aspect) {
-        camera.position.z = Math.max(4.75, 4.9 / aspect) / 2 / Math.tan((13 * Math.PI) / 180);
+        camera.position.z = 4.9 / Math.min(1, aspect) / 2 / Math.tan((13 * Math.PI) / 180);
       },
       tick(t, dt, calm) {
         still = calm;

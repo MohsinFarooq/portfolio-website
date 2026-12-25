@@ -51,7 +51,7 @@ Already decided: the Sports Management System links to its repository only, the 
 - The phone number must not appear anywhere in the site, including its code, structured data and `tel:` links.
 - No emoji, no gradient text, no card grids, no small labels above headings.
 - Node 24. Pin `three@0.147.0` exactly: newer versions change lighting and colour, so the pictures would no longer match the design.
-- End every commit message with `Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>`. Push only when Mohsin asks.
+- Keep AI credit lines out of commit messages. Push only when Mohsin asks.
 
 ## Review Focus
 

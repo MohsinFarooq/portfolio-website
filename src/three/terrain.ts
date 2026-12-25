@@ -146,10 +146,10 @@ export function mountTerrain(canvas: HTMLCanvasElement, options?: TrailOptions):
 
     return {
       resize(aspect) {
-        const slim = !!trail && aspect < 1.5;
-        const x = slim ? -2 : trail ? -0.6 : 0;
-        const back = slim ? 1.45 : Math.min(1.45, Math.max(1, 1.5 / aspect));
-        camera.position.set(x, slim ? 7 : 5.2, 12.5 * back);
+        // Two views only, one per still. The widths where they change are the `smallStill` of each scene.
+        const narrow = aspect < 1.5;
+        const x = !trail ? 0 : narrow ? -2 : -0.6;
+        camera.position.set(x, trail && narrow ? 7 : 5.2, narrow ? 18.125 : 12.5);
         camera.lookAt(x, 1.1, 0);
       },
       tick(t, dt, calm) {

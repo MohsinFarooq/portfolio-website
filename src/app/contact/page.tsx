@@ -17,7 +17,7 @@ export default function Contact() {
       <section className="gutter flex flex-wrap gap-x-[88px] gap-y-12 pb-[clamp(48px,5vw,80px)] pt-3">
         <ContactForm />
         <div className="min-w-0 flex-[1_1_300px]">
-          <div className="-mt-10 h-[380px]">
+          <div className="-mt-4 mb-4 h-[260px]">
             <Picture name="mail" label="An envelope with a new-message badge" />
           </div>
           <ul>

@@ -29,9 +29,9 @@ export default function Badge() {
         name="badge"
         label={`Lanyard badge with ${profile.name}’s photo, name and title`}
         load={load}
-        smallStill
+        smallStill={1060}
         eager
-        stillClass="left-1/2 top-0 h-auto w-[400px] -translate-x-1/2 nav:left-[77.5%]"
+        stillClass="left-1/2 top-0 h-auto w-[400px] -translate-x-1/2 sm:w-[462.5px] sideways:left-[77.5%] sideways:w-[350px] nav:left-[calc(50%+min(27.5%,433px))] nav:w-[400px]"
       />
       <button ref={handle} type="button" aria-label="Turn the badge over" className="pointer-events-auto absolute left-0 top-0 touch-none select-none rounded-[18px]" />
     </div>

@@ -17,13 +17,15 @@ const pages = [
   { path: "/contact", names: ["mail"] },
 ];
 const TWO_SIZES = ["mountains", "badge", "deck", "trail"];
+/** These reach across the whole page, so each is taken on the widest page it is shown on. The numbers are their `smallStill`. */
+const WIDE = { mountains: 659, trail: 449 };
 
 mkdirSync(OUT, { recursive: true });
 const server = spawn("node_modules/.bin/next", ["start", "-p", String(PORT)], { stdio: "ignore" });
 const browser = await chromium.launch(process.platform === "darwin" ? { args: ["--use-angle=metal", "--enable-gpu"] } : {});
 
-async function save(path, names, viewport, suffix) {
-  const page = await browser.newPage({ viewport, deviceScaleFactor: 2, reducedMotion: "reduce" });
+async function save(path, names, viewport, suffix, deviceScaleFactor = 2) {
+  const page = await browser.newPage({ viewport, deviceScaleFactor, reducedMotion: "reduce" });
   await page.goto(`http://localhost:${PORT}${path}`);
   for (const name of names) {
     const box = page.locator(`[data-scene="${name}"]`);
@@ -32,17 +34,28 @@ async function save(path, names, viewport, suffix) {
     await box.scrollIntoViewIfNeeded();
     await box.and(page.locator("[data-live=true]")).waitFor({ timeout: 20_000 });
     await page.waitForTimeout(1200);
-    const data = await box.locator("canvas").evaluate((canvas, isBadge) => {
-      if (!isBadge) return canvas.toDataURL("image/webp", 0.82);
-      // Only the strip around the badge: 400 page pixels wide, 640 tall.
+    const data = await box.evaluate((el, name) => {
+      const canvas = el.querySelector("canvas");
+      const img = el.querySelector("img");
+      if (name !== "badge" && name !== "deck") return canvas.toDataURL("image/webp", 0.82);
+      // Only the part that the still covers, so it lines up with the 3D at every size.
+      const c = canvas.getBoundingClientRect();
+      const i = img.getBoundingClientRect();
+      let [x, y, w, h] = [i.left - c.left, i.top - c.top, i.width, i.width * 1.6];
+      if (name === "deck") {
+        // The deck fits a 5.7 by 6.9 space in its column; see `resize` in deck.ts.
+        const unit = Math.min(i.width / 5.7, i.height / 6.9);
+        [w, h] = [5.7 * unit, 6.9 * unit];
+        x += (i.width - w) / 2;
+        y += (i.height - h) / 2;
+      }
       const scale = canvas.width / canvas.clientWidth;
-      const middle = canvas.clientWidth > 1060 ? 0.775 : 0.5;
-      const strip = document.createElement("canvas");
-      strip.width = 400 * scale;
-      strip.height = 640 * scale;
-      strip.getContext("2d").drawImage(canvas, canvas.clientWidth * scale * middle - strip.width / 2, 0, strip.width, strip.height, 0, 0, strip.width, strip.height);
-      return strip.toDataURL("image/webp", 0.82);
-    }, name === "badge");
+      const part = document.createElement("canvas");
+      part.width = Math.round(w * scale);
+      part.height = Math.round(h * scale);
+      part.getContext("2d").drawImage(canvas, x * scale, y * scale, part.width, part.height, 0, 0, part.width, part.height);
+      return part.toDataURL("image/webp", 0.82);
+    }, name);
     const file = Buffer.from(data.split(",")[1], "base64");
     writeFileSync(`${OUT}/${name}${suffix}.webp`, file);
     console.log(`${name}${suffix}.webp ${Math.round(file.length / 1024)} KB`);
@@ -59,8 +72,12 @@ try {
   await Promise.all(
     pages.flatMap(({ path, names }) => {
       const wide = names.filter((n) => TWO_SIZES.includes(n));
-      const jobs = [save(path, names, { width: 1920, height: 1100 }, "")];
-      if (wide.length) jobs.push(save(path, wide, { width: 390, height: 844 }, "-small"));
+      const across = names.filter((n) => WIDE[n]);
+      const rest = names.filter((n) => !WIDE[n]);
+      const jobs = [];
+      if (rest.length) jobs.push(save(path, rest, { width: 1920, height: 1100 }, ""));
+      if (across.length) jobs.push(save(path, across, { width: 2560, height: 1100 }, "", 1.5));
+      for (const name of wide) jobs.push(save(path, [name], { width: WIDE[name] ?? 390, height: 844 }, "-small"));
       return jobs;
     }),
   );

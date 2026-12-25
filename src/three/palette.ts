@@ -9,4 +9,6 @@ export const palette = {
   ground: "#2C4A50",
   low: "#2D4A4F",
   dark: "#16292E",
+  /** The rim of the badge, so a dark card stands out from the dark page. */
+  edge: "#5F7A7E",
 };

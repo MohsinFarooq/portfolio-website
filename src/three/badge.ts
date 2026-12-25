@@ -1,5 +1,6 @@
 import * as T from "three";
-import { mountScene, type SceneHandle } from "./engine";
+import { SIDEWAYS_PHONE } from "@/lib/screens";
+import { getStudio, mountScene, type SceneHandle } from "./engine";
 import { palette } from "./palette";
 import { addLights, drawn, face, rounded, setFont } from "./shapes";
 import { CLIP_TO_CARD, createStrap, type Point } from "./strap";
@@ -18,11 +19,16 @@ const H = 3.55;
 const FACE_W = 750;
 const FACE_H = 1065;
 const LENGTHS = 48;
+const STRAP_W = 0.36;
+/** The strap length its print is drawn for; other lengths show a little more or less of it. */
+const PRINT_LENGTH = 1.75;
+/** The slot punched through the card, measured from the middle of the card. */
+const SLOT = { w: 0.62, h: 0.15, y: H / 2 - 0.22 };
 const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
 
 function frontFace({ photo, name, title }: BadgeOptions) {
   return drawn(FACE_W, FACE_H, (x, w, h) => {
-    x.fillStyle = palette.paper;
+    x.fillStyle = palette.raised;
     x.fillRect(0, 0, w, h);
     const box = { x: 48, y: 130, w: w - 96, h: 640 };
     x.save();
@@ -37,10 +43,10 @@ function frontFace({ photo, name, title }: BadgeOptions) {
       x.drawImage(photo, box.x + (box.w - pw) / 2, box.y + (box.h - ph) * 0.1, pw, ph);
     }
     x.restore();
-    x.fillStyle = palette.ink;
+    x.fillStyle = palette.paper;
     setFont(x, 600, 84, true);
     x.fillText(name, 46, 880, w - 92);
-    x.fillStyle = "#3C5256";
+    x.fillStyle = palette.main;
     setFont(x, 500, 42);
     x.fillText(title, 48, 952, w - 96);
   });
@@ -74,6 +80,18 @@ function backFace({ back }: BadgeOptions) {
   });
 }
 
+const slot = () => new T.Path(rounded(SLOT.w, SLOT.h, SLOT.h / 2 - 0.001).getPoints(12).map((p) => p.setY(p.y + SLOT.y)).reverse());
+
+/** A long metal loop that goes through the slot: down in front of the card and up behind it. */
+function loop() {
+  const points = Array.from({ length: 48 }, (_, i) => {
+    const a = (i / 48) * Math.PI * 2;
+    return new T.Vector3(0, Math.sin(a) * 0.25, Math.cos(a) * 0.17);
+  });
+  const g = new T.TubeGeometry(new T.CatmullRomCurve3(points, true), 96, 0.034, 12, true);
+  return g.rotateY(0.95);
+}
+
 function makeCard(options: BadgeOptions) {
   const card = new T.Group();
   const body = new T.Group();
@@ -84,32 +102,42 @@ function makeCard(options: BadgeOptions) {
     if (z < 0) mesh.rotation.y = Math.PI;
     to.add(mesh);
   };
-  const slab = new T.ExtrudeGeometry(rounded(W, H, 0.2), { depth: 0.06, bevelEnabled: true, bevelSize: 0.03, bevelThickness: 0.03, bevelSegments: 4, curveSegments: 12 });
-  add(body, slab.translate(0, 0, -0.03), new T.MeshStandardMaterial({ color: palette.paper, roughness: 0.35 }));
-  add(body, face(W, H, 0.2), new T.MeshStandardMaterial({ map: frontFace(options), roughness: 0.42 }), 0, 0.064);
-  add(body, face(W, H, 0.2), new T.MeshStandardMaterial({ map: backFace(options), roughness: 0.42 }), 0, -0.064);
-  for (const z of [0.068, -0.068]) add(body, face(0.62, 0.13, 0.064), new T.MeshBasicMaterial({ color: palette.ink }), H / 2 - 0.2, z);
-  const metal = new T.MeshStandardMaterial({ color: "#D5DBDC", roughness: 0.25, metalness: 0.35 });
-  add(card, new T.TorusGeometry(0.17, 0.035, 12, 32), metal, H / 2 - 0.06);
-  add(card, new T.BoxGeometry(0.46, 0.2, 0.12), metal, H / 2 + 0.2);
+  const outline = rounded(W, H, 0.2);
+  outline.holes.push(slot());
+  const slab = new T.ExtrudeGeometry(outline, { depth: 0.06, bevelEnabled: true, bevelSize: 0.03, bevelThickness: 0.03, bevelSegments: 4, curveSegments: 12 });
+  add(body, slab.translate(0, 0, -0.03), new T.MeshStandardMaterial({ color: palette.edge, roughness: 0.35 }));
+  add(body, face(W, H, 0.2, slot()), new T.MeshStandardMaterial({ map: frontFace(options), roughness: 0.42 }), 0, 0.064);
+  add(body, face(W, H, 0.2, slot()), new T.MeshStandardMaterial({ map: backFace(options), roughness: 0.42 }), 0, -0.064);
+  const metal = new T.MeshStandardMaterial({ color: "#DCE3E4", roughness: 0.28, metalness: 0.7, envMap: getStudio(), envMapIntensity: 1.1 });
+  // The loop turns with the card; the swivel, collar and clamp above it stay with the strap.
+  add(body, loop(), metal, SLOT.y + 0.2);
+  add(card, new T.CylinderGeometry(0.05, 0.05, 0.12, 24), metal, H / 2 + 0.2);
+  add(card, new T.CylinderGeometry(0.1, 0.075, 0.07, 32), metal, H / 2 + 0.23);
+  const clamp = new T.ExtrudeGeometry(rounded(0.42, 0.2, 0.05), { depth: 0.08, bevelEnabled: true, bevelSize: 0.015, bevelThickness: 0.015, bevelSegments: 4, curveSegments: 8 });
+  add(card, clamp.translate(0, 0, -0.04), metal, H / 2 + 0.35);
   return { card, body };
 }
 
 function makeRibbon(name: string) {
-  const print = drawn(1024, 128, (x, w, h) => {
+  const print = drawn(Math.round((256 * PRINT_LENGTH) / STRAP_W), 256, (x, w, h) => {
     x.fillStyle = palette.main;
     x.fillRect(0, 0, w, h);
     x.fillStyle = palette.ink;
-    setFont(x, 600, 60);
+    // Stitching along both edges.
+    x.globalAlpha = 0.28;
+    x.fillRect(0, 16, w, 5);
+    x.fillRect(0, h - 21, w, 5);
+    x.globalAlpha = 1;
+    setFont(x, 600, 116);
+    x.textAlign = "center";
     x.textBaseline = "middle";
-    x.fillText(name, 60, h / 2 + 4);
+    x.fillText(name, w * 0.47, h / 2 + 6, w * 0.76);
   });
-  print.wrapS = T.RepeatWrapping;
   const position = new Float32Array((LENGTHS + 1) * 6);
   const uv: number[] = [];
   const index: number[] = [];
   for (let i = 0; i <= LENGTHS; i++) {
-    const u = (i / LENGTHS) * 1.15 + 0.35;
+    const u = i / LENGTHS;
     uv.push(u, 1, u, 0);
     const a = i * 2;
     if (i < LENGTHS) index.push(a, a + 1, a + 2, a + 1, a + 3, a + 2);
@@ -122,6 +150,11 @@ function makeRibbon(name: string) {
   mesh.frustumCulled = false;
   return {
     mesh,
+    /** Keeps the name its proper shape on a strap of this length. */
+    fit(length: number) {
+      print.repeat.x = length / PRINT_LENGTH;
+      print.offset.x = (1 - print.repeat.x) / 2;
+    },
     /** Lays the ribbon along a curve from the top of the screen to the clip. */
     lay(from: Point, c1: Point, c2: Point, to: Point, half: number) {
       const at = (s: number) => {
@@ -162,6 +195,9 @@ export function mountBadge(canvas: HTMLCanvasElement, options: BadgeOptions): Sc
     let spinSpeed = 0;
     let down: { x: number; y: number; far: boolean } | null = null;
     let lastLook = "";
+
+    const sidewaysPhone = matchMedia(SIDEWAYS_PHONE);
+    let sideways = false;
 
     const flip = () => void (goal += Math.PI);
     const centre = (): Point => ({ x: strap.x + CLIP_TO_CARD * Math.sin(strap.angle), y: strap.y - CLIP_TO_CARD * Math.cos(strap.angle) });
@@ -205,22 +241,29 @@ export function mountBadge(canvas: HTMLCanvasElement, options: BadgeOptions): Sc
       dragged = false;
     });
 
+    // The sizes and places here match the still's in badge.tsx.
+    const resize = () => {
+      sideways = sidewaysPhone.matches;
+      w = canvas.clientWidth;
+      h = canvas.clientHeight;
+      const slim = w <= 1060;
+      const phone = w <= 600;
+      unit = sideways ? 56 : phone ? 64 : slim ? 74 : 84;
+      const length = slim ? 1.55 : 1.75;
+      camera.position.z = h / unit / 2 / Math.tan((14 * Math.PI) / 180);
+      const rest = { x: (slim && !sideways ? 0 : Math.min(0.275 * w, 433)) / unit, y: h / 2 / unit + 0.05 - length };
+      down = null;
+      ribbon.fit(length);
+      strap.resize(rest, w / 2 / unit - (phone || sideways ? 1.35 : 1.75), length);
+      lastLook = "";
+    };
+
     return {
       flip,
-      resize() {
-        w = canvas.clientWidth;
-        h = canvas.clientHeight;
-        const slim = w <= 1060;
-        const phone = w <= 600;
-        unit = phone ? 64 : slim ? 74 : 84;
-        const length = phone ? 1.55 : slim ? 1.5 : 1.75;
-        camera.position.z = h / unit / 2 / Math.tan((14 * Math.PI) / 180);
-        const rest = { x: (((slim ? 0.5 : 0.775) - 0.5) * w) / unit, y: h / 2 / unit + 0.05 - length };
-        down = null;
-        strap.resize(rest, w / 2 / unit - (phone ? 1.35 : 1.75), length);
-        lastLook = "";
-      },
+      resize,
       tick(t, dt, calm) {
+        // A window can get shorter without the canvas changing size.
+        if (sideways !== sidewaysPhone.matches) resize();
         if (!started) {
           started = true;
           if (!calm) strap.push(3);
@@ -262,7 +305,7 @@ export function mountBadge(canvas: HTMLCanvasElement, options: BadgeOptions): Sc
           { x: anchor.x + (ux / l) * reach + bow, y: anchor.y + (uy / l) * reach },
           { x: strap.x - Math.sin(angle) * reach + bow, y: strap.y + Math.cos(angle) * reach },
           strap,
-          0.18 * Math.max(0.5, Math.sqrt(length / Math.max(length, d))),
+          (STRAP_W / 2) * Math.max(0.5, Math.sqrt(length / Math.max(length, d))),
         );
         handle.style.width = `${W * unit}px`;
         handle.style.height = `${H * unit}px`;

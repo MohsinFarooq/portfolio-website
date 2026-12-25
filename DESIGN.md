@@ -55,9 +55,10 @@ The palette is called Glacier.
 | Line | `#2A3F44` | Dividers and button borders |
 | Field line | `#5F7A7E` | Borders of form fields |
 | Main accent | `#8FE0D0` | Main buttons, links, logo, lanyard strap |
-| Second accent | `#FFB073` | Small highlights, focus outline, journey trail |
+| Second accent | `#FFB073` | Small highlights, thin focus outline on links and buttons, journey trail |
 | Text | `#EDF2F0` | Headings and body |
 | Quiet text | `#A5B8B8` | Supporting text |
+| Error | `#FF8F87` | Form errors only |
 | Mid tone | `#4E8F8A` | 3D objects and the Tools card |
 
 Text contrast (WCAG AA needs 4.5:1):
@@ -68,6 +69,7 @@ Text contrast (WCAG AA needs 4.5:1):
 | Quiet text on background | 9.2 |
 | Main accent on raised | 11.4 |
 | Second accent on raised | 9.7 |
+| Error on background | 8.6 |
 | Background colour on main accent | 12.5 |
 
 ### Logo
@@ -90,7 +92,8 @@ One variable typeface, **Instrument Sans**, self-hosted through `next/font`.
 
 - Every section uses the same background, spacing, dividers and buttons. No colour bands.
 - Thin dividers separate rows. No grid of cards.
-- Side padding from 20px on phones to 88px on desktop.
+- Side padding from 20px on phones to 88px on desktop. Content is at most 1400px wide and centred on wider screens.
+- On a phone held sideways, the lanyard sits beside the introduction, so both fit on the first screen.
 - Buttons have 12px corners and are at least 44px tall.
 - Technology icons in one colour and one optical size. No emoji.
 
@@ -105,9 +108,9 @@ Each page opens with a heading and one sentence saying what the page is about. T
 | Page | Heading | Sentence |
 |---|---|---|
 | Home | Hello! I'm Mohsin. | The introduction |
-| Projects | Things I've built | A full-stack platform for running sports seasons and two everyday browser tools. |
+| Projects | Things I've built | A selection of projects I’ve designed and built, with the code behind them. |
 | Stack | What I build with | The languages, frameworks and tools I use, from the interface through to deployment. |
-| Experience | My journey so far | From a computer applications degree in Srinagar to building software for enterprise teams. |
+| Experience | My journey so far | The roles, studies and milestones that have shaped how I work. |
 | Contact | Let's talk | Whether it's a role, a project or just a question, I'd be glad to hear from you. |
 
 ### Home
@@ -151,7 +154,10 @@ The form, then email, LinkedIn, GitHub and LeetCode as a list with icons, under 
 The form keeps using EmailJS, with these changes:
 
 - Keep the visitor's message if sending fails, and tell them. Today the form clears and shows nothing.
-- Give every field a visible label, and make all three required so Mohsin can reply.
+- Give every field a visible label, and make all three required so Mohsin can reply. Spaces alone don't count.
+- A focused field has one thin mint line, or a coral one if it has an error.
+- Show errors under their fields in our own style, all at once. Each goes away as soon as its field is right.
+- Show the result of sending in a message that flies in and stays until closed. A failed one has a Try again button.
 - Confirm in plain words once the message is sent.
 
 ## 4. 3D features

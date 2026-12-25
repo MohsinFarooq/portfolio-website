@@ -45,7 +45,7 @@ export function Mountains() {
       name="mountains"
       label="Contour-line mountains"
       load={async (canvas) => (await import("@/three/terrain")).mountTerrain(canvas)}
-      smallStill
+      smallStill={659}
       stillClass="left-1/2 top-0 h-full w-auto -translate-x-1/2"
     />
   );
